@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Marks Predictor</title>
+  <style>
+    /* Reset & body style */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* Container */
+    .container {
+      background: #fff;
+      border-radius: 20px;
+      padding: 30px 25px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+      text-align: center;
+      animation: slideIn 0.8s ease-out;
+    }
+
+    /* Heading */
+    h1 {
+      font-size: 1.8rem;
+      color: #333;
+      margin-bottom: 25px;
+    }
+
+    /* Labels & inputs */
+    label {
+      display: block;
+      text-align: left;
+      margin-top: 15px;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #555;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      outline: none;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #2575fc;
+      box-shadow: 0 0 8px rgba(37, 117, 252, 0.4);
+    }
+
+    /* Button */
+    button {
+      margin-top: 25px;
+      padding: 12px;
+      width: 100%;
+      background: #2575fc;
+      color: #fff;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #6a11cb;
+    }
+
+    /* Result */
+    #result {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #333;
+    }
+
+    /* Animation */
+    @keyframes slideIn {
+      0% { opacity: 0; transform: translateY(-50px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive for small phones */
+    @media(max-width: 400px) {
+      .container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🎓 Student Marks Predictor</h1>
+  <form id="predictForm">
+    <label for="hours">Hours Studied:</label>
+    <input type="number" id="hours" placeholder="Enter hours studied" required>
+
+    <label for="attendance">Attendance (%):</label>
+    <input type="number" id="attendance" placeholder="Enter attendance percentage" required>
+
+    <button type="submit">Predict Marks</button>
+  </form>
+
+  <div id="result"></div>
+</div>
+
+<script>
+document.getElementById("predictForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    let hours = document.getElementById("hours").value;
+    let attendance = document.getElementById("attendance").value;
+
+    try {
+        let response = await fetch(" http://10.212.51.112:5000/predict", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({hours: Number(hours), attendance: Number(attendance)})
+        });
+
+        let data = await response.json();
+        document.getElementById("result").innerText = "Predicted Marks: " + data.predicted_marks;
+    } catch (error) {
+        document.getElementById("result").innerText = "⚠️ Error connecting to backend!";
+        console.error(error);
+    }
+});
+</script>
+
+</body>
+</html>
